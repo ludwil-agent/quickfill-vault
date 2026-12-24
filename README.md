@@ -33,7 +33,7 @@ Qualquer cadastro: só o dono acessa o cofre, com senha, e com o mínimo de trab
 - 🔐 Password unlock + AES-GCM encrypted local vault (PBKDF2, 150k iterations)
 - 👤 Data profiles: personal, address, professional/résumé, documents (masked), social networks, emergency
 - 🚀 One-click filling demos: freelance platform, job application, online store, social network — with a "time saved" counter
-- 🌎 English by default, PT/EN toggle
+- 🌎 English by default — the language button shows the current language's flag: 🇺🇸 English = English, 🇧🇷 Português = Portuguese
 
 ### The 10 extra pain-killers / As 10 ideias extras
 

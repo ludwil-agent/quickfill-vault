@@ -31,6 +31,9 @@ Pedido de Wilson: para qualquer plataforma, com senha, só o dono acessa; projet
 - **App web**: área "Qualquer plataforma" — cola o endereço do site e recebe o caminho certo (site grande bloqueia preenchimento de outra página, então orienta a extensão), com botões de abrir o site e pegar a extensão. Acesso ainda mais mínimo: campo de senha focado ao abrir e Enter desbloqueia.
 - Cadastros de demonstração de 1 clique mantidos.
 
+## Correção 24/12/2026 — botão de idioma 🌎
+Wilson percebeu testando o CifraViva: o botão de idioma estava invertido nos dois aplicativos (bandeira dos EUA com a tela em português). Corrigido aqui também: bandeira do país = linguagem daquele país — 🇺🇸 English com o aplicativo em inglês, 🇧🇷 Português com o aplicativo em português.
+
 ## Próximos passos
 - Versão em português completa (pedido a caminho do Wilson)
 - Publicar a extensão na Chrome Web Store / Edge Add-ons

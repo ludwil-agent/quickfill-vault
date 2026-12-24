@@ -240,7 +240,7 @@ function applyLang(){document.documentElement.lang=lang=='en'?'en':'pt-BR';
   n.nodeValue=lang=='en'&&EN[t]?pt.replace(t,EN[t]):pt});
  $$('input[placeholder]').forEach(i=>{if(!i.dataset.pt)i.dataset.pt=i.placeholder;
   i.placeholder=lang=='en'&&EN[i.dataset.pt]?EN[i.dataset.pt]:i.dataset.pt});
- const tb=$('#langBtn');if(tb)tb.textContent=lang=='en'?'🇧🇷 Português':'🇺🇸 English'}
+ const tb=$('#langBtn');if(tb)tb.textContent=lang=='en'?'🇺🇸 English':'🇧🇷 Português'}
 const lb=document.createElement('button');lb.id='langBtn';lb.className='ghost';
 lb.onclick=()=>{lang=lang=='en'?'pt':'en';localStorage.setItem('cr_lang',lang);applyLang()};
 document.querySelector('header div:last-child').prepend(lb);applyLang();
