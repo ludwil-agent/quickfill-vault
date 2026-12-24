@@ -34,7 +34,7 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 <div class="card" id="lock">
 <div style="font-size:52px">🔐</div><h2 id="lockTitle">Desbloquear o cofre</h2>
 <p class="mut" id="lockHint">Digite sua senha. Ela deriva a chave de cifragem (AES-GCM) — sem ela, ninguém lê seus dados.</p>
-<input type="password" id="pw" placeholder="Sua senha do cofre" autocomplete="current-password">
+<input type="password" id="pw" placeholder="Sua senha do cofre" autocomplete="current-password" autofocus>
 <div class="meter"><i id="pwMeter" style="width:0%"></i></div><p class="mut" id="pwStrength"></p>
 <button id="btnUnlock" style="width:100%">⚡ Entrar</button>
 <p class="mut">Primeira vez? A senha que você criar aqui vira a chave do cofre, já com dados <b>fictícios</b> de demonstração para você testar. Ou <a href="#" id="demoPw">use a senha demo</a>.</p>
@@ -46,6 +46,14 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 
 <div class="tabs" id="tabs"></div>
 <div id="panels"></div>
+
+<div class="card"><h2>🌐 Qualquer plataforma — cole o site e eu mostro o caminho</h2>
+<p class="mut">Workana, Catho, 99Freelas, Facebook, Instagram, loja, vaga de emprego: qualquer cadastro. Só o dono acessa o cofre, com senha — e o preenchimento em site de verdade é feito pela <b>extensão de navegador</b> do CadastroRelâmpago, que fica no seu navegador e preenche a página com 1 clique.</p>
+<div class="field"><div><label>Endereço do site onde você quer se cadastrar</label>
+<input id="siteUrl" placeholder="ex.: workana.com ou catho.com.br" inputmode="url"></div>
+<button class="green" onclick="anyPlatform()">⚡ Me mostra o caminho</button></div>
+<div id="sitePath"></div>
+<p class="mut">🧩 Ainda não tem a extensão? <a href="https://github.com/ludwil-agent/quickfill-vault/tree/main/extension" target="_blank">Pegue a extensão no GitHub</a> — instalação em 3 passos no README. Código aberto, portfólio por enquanto: todo mundo pode ver e mexer.</p></div>
 
 <div class="card"><h2>🚀 Preenchimento com 1 clique — cadastros de demonstração</h2>
 <p class="mut">Quatro sites fictícios, como os de verdade: plataforma de freelas, vaga de emprego, loja e rede social. Aperte o botão e veja o cofre preencher campo por campo.</p>
@@ -89,7 +97,7 @@ async function unlock(){
 function lock(){vault=null;key=null;$('#app').classList.add('hidden');$('#lock').classList.remove('hidden');$('#btnLock').classList.add('hidden');$('#pw').value=''}
 function armIdle(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{lock();toast('Cofre trancado por inatividade 🔒')},5*60*1000)}
 ['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{if(vault)armIdle()},{passive:true}));
-$('#btnUnlock').onclick=unlock;$('#btnLock').onclick=lock;
+$('#btnUnlock').onclick=unlock;$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});$('#btnLock').onclick=lock;
 $('#demoPw').onclick=e=>{e.preventDefault();$('#pw').value='demo1234';unlock()};
 $('#pw').oninput=e=>{const v=e.target.value;let s=Math.min(100,v.length*8+(/[A-Z]/.test(v)?15:0)+(/\d/.test(v)?15:0)+(/[^A-Za-z0-9]/.test(v)?20:0));
 $('#pwMeter').style.width=s+'%';$('#pwStrength').textContent=v?('Força da senha: '+(s<40?'fraca 😬':s<70?'média 🙂':'forte 💪')):''};
@@ -179,6 +187,19 @@ window.showResume=()=>{const v=vault;$('#resume').innerHTML=`<div class="card" s
  <h3>Resumo</h3><p>${v.profissional.resumo}</p><h3>Habilidades</h3><p>${v.profissional.habilidades}</p>
  <h3>Experiência</h3><p>${v.profissional.empresa}</p><h3>Portfólio</h3><p>${v.profissional.portfolio}</p></div>
  <button class="ghost noprint" onclick="window.print()">🖨️ Imprimir / salvar PDF</button>`};
+
+window.anyPlatform=()=>{let u=($('#siteUrl').value||'').trim();
+ if(!u){toast('Cole o endereço do site primeiro 🌐');return}
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){toast('Endereço inválido — confira e tente de novo');return}
+ const big=/facebook|instagram|workana|catho|99freelas|linkedin|google|mercadolivre|shopee|amazon|tiktok|youtube/.test(host);
+ $('#sitePath').innerHTML=`<div class="card" style="margin:10px 0;background:#0a2b22">
+ <p style="margin:4px 0"><b>${host}</b> ${big?'é um site grande — ele não deixa preencher de dentro de outra página, por segurança. O caminho certo é a extensão:':'dá para preencher com a extensão, direto na página dele:'}</p>
+ <p class="mut" style="margin:4px 0">1️⃣ Abra o site e vá até a tela de cadastro &nbsp; 2️⃣ Clique no ⚡ CadastroRelâmpago no navegador e desbloqueie com sua senha &nbsp; 3️⃣ Aperte <b>“Preencher esta página”</b> — pronto, confira e envie.</p>
+ <p style="margin:8px 0"><a href="${u}" target="_blank" rel="noopener"><button class="green">Abrir ${host} ↗</button></a>
+ <a href="https://github.com/ludwil-agent/quickfill-vault/tree/main/extension" target="_blank" rel="noopener"><button class="ghost">🧩 Instalar a extensão</button></a></p>
+ <p class="mut" style="margin:4px 0">🔒 Seus dados nunca saem do seu aparelho e senhas de sites nunca são preenchidas automaticamente.</p></div>`;
+ toast('Caminho pronto para '+host+' ⚡')};
 // ---- i18n: EN default (like the game), PT/EN toggle ----
 let lang=localStorage.getItem('cr_lang')||'en';
 const EN={'Trancar':'Lock','🔒 cofre local cifrado':'🔒 local encrypted vault',
@@ -209,7 +230,7 @@ const EN={'Trancar':'Lock','🔒 cofre local cifrado':'🔒 local encrypted vaul
 'Gerar':'Generate','Copiar':'Copy','sua senha forte aparece aqui':'your strong password appears here',
 '⬇️ Exportar backup cifrado':'⬇️ Export encrypted backup','⬆️ Importar':'⬆️ Import',
 'Gerar carta':'Generate letter','Gerar assinatura':'Generate signature','Montar currículo':'Build résumé',
-'📍 Buscar endereço pelo CEP':'📍 Look up address by ZIP','✏️ Editar documentos':'✏️ Edit documents',
+'🌐 Qualquer plataforma — cole o site e eu mostro o caminho':'🌐 Any platform — paste the site and I show the way','Endereço do site onde você quer se cadastrar':'Address of the site where you want to sign up','⚡ Me mostra o caminho':'⚡ Show me the way','📍 Buscar endereço pelo CEP':'📍 Look up address by ZIP','✏️ Editar documentos':'✏️ Edit documents',
 'já funciona nas abas acima ☝️':'already works in the tabs above ☝️','botão na aba Endereço ☝️':'button in the Address tab ☝️'};
 const orig=new WeakMap();
 function applyLang(){document.documentElement.lang=lang=='en'?'en':'pt-BR';
