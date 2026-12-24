@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CadastroRelâmpago ⚡ QuickFill Vault — cadastre uma vez, preencha em todo lugar</title>
+<meta name="description" content="Cofre local cifrado que preenche cadastros com um clique. Seus dados nunca saem do seu aparelho. Protótipo aberto.">
+<style>
+:root{--bg:#07131f;--card:#0e2233;--card2:#123048;--tx:#eaf6ff;--mut:#9db8cc;--ac:#ffd23f;--ac2:#2ee6a8;--bad:#ff6b6b;--line:#1e4258}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#14405e,var(--bg));color:var(--tx)}
+a{color:var(--ac2)}header{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:auto}
+.logo{font-size:26px;font-weight:900}.logo span{color:var(--ac)}
+.wrap{max-width:1100px;margin:auto;padding:0 16px 60px}
+.hero{text-align:center;padding:26px 10px}.hero h1{font-size:clamp(28px,5vw,46px);margin:8px}.hero p{color:var(--mut);max-width:720px;margin:auto}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 30px #0006}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+button{background:var(--ac);color:#1a1400;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;font-size:15px}
+button:hover{filter:brightness(1.08)}button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}button.green{background:var(--ac2);color:#04241a}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#081a29;color:var(--tx);margin:4px 0 10px;font-size:15px}
+label{font-size:13px;color:var(--mut);font-weight:700}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#0b2436;color:var(--mut);border:1px solid var(--line)}.tabs button.on{background:var(--ac);color:#1a1400}
+.field{display:flex;gap:6px;align-items:end}.field>div{flex:1}.copy{padding:11px 12px;background:#0b2436;color:var(--ac2);border:1px solid var(--line)}
+.mut{color:var(--mut);font-size:14px}.big{font-size:34px;font-weight:900;color:var(--ac)}
+.pill{display:inline-block;background:#0b2436;border:1px solid var(--line);border-radius:99px;padding:5px 12px;margin:3px;font-size:13px}
+#lock{max-width:440px;margin:40px auto;text-align:center}
+.meter{height:10px;background:#081a29;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--ac),var(--ac2));transition:.3s}
+.demoform input.filled{border-color:var(--ac2);background:#0a2b22;transition:.4s}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ac2);color:#04241a;font-weight:800;padding:12px 20px;border-radius:99px;display:none;z-index:9}
+.hidden{display:none}pre{white-space:pre-wrap;background:#081a29;padding:14px;border-radius:12px;border:1px solid var(--line)}
+@media print{header,.tabs,.noprint{display:none}}
+</style></head><body>
+<header><div class="logo">⚡ Cadastro<span>Relâmpago</span></div><div><span class="pill">🔒 cofre local cifrado</span> <button class="ghost hidden" id="btnLock">Trancar</button></div></header>
+<div class="wrap">
+<section class="hero"><h1>Cadastre uma vez.<br>Preencha em todo lugar com 1 clique.</h1>
+<p>Seus dados ficam num cofre cifrado <b>só no seu aparelho</b> — nada vai para servidor nenhum. Quando um site pedir cadastro, o CadastroRelâmpago entende os campos e preenche tudo por você, em segundos.</p></section>
+
+<div class="card" id="lock">
+<div style="font-size:52px">🔐</div><h2 id="lockTitle">Desbloquear o cofre</h2>
+<p class="mut" id="lockHint">Digite sua senha. Ela deriva a chave de cifragem (AES-GCM) — sem ela, ninguém lê seus dados.</p>
+<input type="password" id="pw" placeholder="Sua senha do cofre" autocomplete="current-password">
+<div class="meter"><i id="pwMeter" style="width:0%"></i></div><p class="mut" id="pwStrength"></p>
+<button id="btnUnlock" style="width:100%">⚡ Entrar</button>
+<p class="mut">Primeira vez? A senha que você criar aqui vira a chave do cofre, já com dados <b>fictícios</b> de demonstração para você testar. Ou <a href="#" id="demoPw">use a senha demo</a>.</p>
+<p class="mut" id="lockErr" style="color:var(--bad)"></p></div>
+
+<div id="app" class="hidden">
+<div class="card" style="text-align:center"><div class="mut">Tempo economizado nesta sessão</div><div class="big" id="saved">0 segundos</div>
+<div class="mut" id="savedSub">Preencha um cadastro de demonstração abaixo e veja a mágica.</div></div>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="card"><h2>🚀 Preenchimento com 1 clique — cadastros de demonstração</h2>
+<p class="mut">Quatro sites fictícios, como os de verdade: plataforma de freelas, vaga de emprego, loja e rede social. Aperte o botão e veja o cofre preencher campo por campo.</p>
+<div class="tabs" id="demoTabs"></div><div id="demoBox"></div></div>
+
+<div class="card"><h2>💡 As 10 ideias extras que matam dores do dia a dia</h2><div class="grid" id="ideas"></div></div>
+<p class="mut" style="text-align:center">Protótipo aberto feito no Brasil 🇧🇷 · Dados só no seu aparelho · <a href="https://github.com/ludwil-agent/quickfill-vault">Código no GitHub</a> — feedback e colaboração são bem-vindos!</p>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)};
+const DEMO={pessoal:{nome:'Maria Exemplo da Silva',nascimento:'1990-05-12',email:'maria.exemplo@email.com',telefone:'(11) 90000-0000',whatsapp:'(11) 90000-0000'},
+endereco:{cep:'01310-100',rua:'Av. Paulista',numero:'1000',complemento:'Apto 101',bairro:'Bela Vista',cidade:'São Paulo',uf:'SP'},
+profissional:{profissao:'Editora de vídeo e designer',empresa:'Exemplo Criativo',resumo:'Profissional criativa com 8 anos de experiência em vídeo, design e redes sociais.',habilidades:'Edição de vídeo, Design, IA, Redes sociais',pretensao:'R$ 3.500',linkedin:'linkedin.com/in/mariaexemplo',portfolio:'mariaexemplo.com.br'},
+documentos:{cpf:'000.000.000-00',rg:'00.000.000-0',cnh:'00000000000',cnhValidade:'2027-03-15',passaporte:'XX000000',passaporteValidade:'2026-12-20'},
+redes:{instagram:'@maria.exemplo',facebook:'facebook.com/maria.exemplo',youtube:'youtube.com/@mariaexemplo',tiktok:'@maria.exemplo',site:'mariaexemplo.com.br'},
+emergencia:{contato1:'João Exemplo — (11) 91111-1111',contato2:'Ana Exemplo — (11) 92222-2222',tipoSanguineo:'O+',alergias:'Nenhuma conhecida',planoSaude:'Exemplo Saúde 0000'}};
+const LABELS={pessoal:'👤 Pessoal',endereco:'🏠 Endereço',profissional:'💼 Profissional / Currículo',documentos:'🪪 Documentos',redes:'📱 Redes sociais',emergencia:'🆘 Emergência'};
+const FL={nome:'Nome completo',nascimento:'Data de nascimento',email:'E-mail',telefone:'Telefone',whatsapp:'WhatsApp',cep:'CEP',rua:'Rua/Avenida',numero:'Número',complemento:'Complemento',bairro:'Bairro',cidade:'Cidade',uf:'UF',profissao:'Profissão',empresa:'Empresa atual',resumo:'Resumo profissional',habilidades:'Habilidades',pretensao:'Pretensão salarial',linkedin:'LinkedIn',portfolio:'Portfólio',cpf:'CPF',rg:'RG',cnh:'CNH',cnhValidade:'Validade da CNH',passaporte:'Passaporte',passaporteValidade:'Validade do passaporte',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',tiktok:'TikTok',site:'Site',contato1:'Contato de emergência 1',contato2:'Contato de emergência 2',tipoSanguineo:'Tipo sanguíneo',alergias:'Alergias',planoSaude:'Plano de saúde'};
+let vault=null,key=null,savedSec=0,idleTimer=null;
+const enc=new TextEncoder(),dec=new TextDecoder();
+async function derive(pw,salt){const km=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function save(){const iv=crypto.getRandomValues(new Uint8Array(12));
+const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(vault)));
+localStorage.setItem('cr_vault',JSON.stringify({salt:localStorage.getItem('cr_salt'),iv:b64(iv),ct:b64(ct)}))}
+async function unlock(){
+ const pw=$('#pw').value;if(pw.length<4){$('#lockErr').textContent='Senha muito curta — use pelo menos 4 caracteres.';return}
+ const stored=localStorage.getItem('cr_vault');
+ try{
+  if(!stored){const salt=crypto.getRandomValues(new Uint8Array(16));localStorage.setItem('cr_salt',b64(salt));
+   key=await derive(pw,salt);vault=structuredClone(DEMO);await save();toast('Cofre criado com dados fictícios de demonstração ⚡')}
+  else{const o=JSON.parse(stored);key=await derive(pw,unb64(o.salt));
+   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct));vault=JSON.parse(dec.decode(pt))}
+  $('#lock').classList.add('hidden');$('#app').classList.remove('hidden');$('#btnLock').classList.remove('hidden');
+  render();armIdle();
+ }catch(e){$('#lockErr').textContent='Senha errada — o cofre continua trancado. 🔒'}}
+function lock(){vault=null;key=null;$('#app').classList.add('hidden');$('#lock').classList.remove('hidden');$('#btnLock').classList.add('hidden');$('#pw').value=''}
+function armIdle(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{lock();toast('Cofre trancado por inatividade 🔒')},5*60*1000)}
+['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{if(vault)armIdle()},{passive:true}));
+$('#btnUnlock').onclick=unlock;$('#btnLock').onclick=lock;
+$('#demoPw').onclick=e=>{e.preventDefault();$('#pw').value='demo1234';unlock()};
+$('#pw').oninput=e=>{const v=e.target.value;let s=Math.min(100,v.length*8+(/[A-Z]/.test(v)?15:0)+(/\d/.test(v)?15:0)+(/[^A-Za-z0-9]/.test(v)?20:0));
+$('#pwMeter').style.width=s+'%';$('#pwStrength').textContent=v?('Força da senha: '+(s<40?'fraca 😬':s<70?'média 🙂':'forte 💪')):''};
+const mask=v=>v&&v.length>4?'•••'+v.slice(-4):v;
+function render(){
+ const tabs=$('#tabs'),panels=$('#panels');tabs.innerHTML='';panels.innerHTML='';
+ Object.keys(LABELS).forEach((sec,i)=>{
+  const b=document.createElement('button');b.textContent=LABELS[sec];if(i==0)b.className='on';
+  b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+   $$('#panels>div').forEach((p,j)=>p.classList.toggle('hidden',j!=i))};tabs.appendChild(b);
+  const d=document.createElement('div');d.className='card'+(i?' hidden':'');
+  d.innerHTML='<h3>'+LABELS[sec]+'</h3><div class="grid">'+Object.keys(vault[sec]).map(f=>{
+   const sens=['cpf','rg','cnh','passaporte'].includes(f);
+   return `<div class="field"><div><label>${FL[f]||f}${sens?' (mascarado)':''}</label>
+   <input data-sec="${sec}" data-f="${f}" value="${sens?mask(vault[sec][f]):vault[sec][f]}" ${sens?'readonly title="Documento protegido — edite pelo botão abaixo"':''}></div>
+   <button class="copy" title="Copiar" onclick="copyField('${sec}','${f}')">📋</button></div>`}).join('')+'</div>'+
+   (sec=='documentos'?'<button class="ghost" onclick="editDocs()">✏️ Editar documentos</button> ':'')+
+   (sec=='endereco'?'<button class="ghost" onclick="byCep()">📍 Buscar endereço pelo CEP</button>':'');
+  panels.appendChild(d)});
+ $$('#panels input:not([readonly])').forEach(inp=>inp.onchange=async()=>{vault[inp.dataset.sec][inp.dataset.f]=inp.value;await save();toast('Salvo no cofre cifrado 🔒')});
+ renderDemos();renderIdeas()}
+window.copyField=(s,f)=>{navigator.clipboard.writeText(vault[s][f]);toast('Copiado: '+(FL[f]||f)+' 📋')};
+window.editDocs=()=>{$$('#panels input[readonly]').forEach(inp=>{inp.readOnly=false;inp.value=vault[inp.dataset.sec][inp.dataset.f];
+ inp.onchange=async()=>{vault[inp.dataset.sec][inp.dataset.f]=inp.value;await save()}});toast('Documentos liberados para edição — cuidado 👀')};
+window.byCep=async()=>{const cep=vault.endereco.cep.replace(/\D/g,'');
+ try{const r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');const j=await r.json();
+  if(j.erro)throw 0;Object.assign(vault.endereco,{rua:j.logradouro,bairro:j.bairro,cidade:j.localidade,uf:j.uf});
+  await save();render();toast('Endereço encontrado pelo CEP 📍')}
+ catch(e){toast('CEP não encontrado — confira o número')}};
+const DEMOS={
+freelas:{t:'💼 Plataforma de freelas (estilo Workana)',fields:[['Nome completo','pessoal.nome'],['E-mail','pessoal.email'],['WhatsApp','pessoal.whatsapp'],['Cidade','endereco.cidade'],['UF','endereco.uf'],['Profissão','profissional.profissao'],['Habilidades','profissional.habilidades'],['Resumo profissional','profissional.resumo'],['Portfólio','profissional.portfolio'],['Pretensão (R$)','profissional.pretensao']]},
+emprego:{t:'🧑‍💼 Vaga de emprego',fields:[['Nome completo','pessoal.nome'],['Data de nascimento','pessoal.nascimento'],['E-mail','pessoal.email'],['Telefone','pessoal.telefone'],['CEP','endereco.cep'],['Cidade','endereco.cidade'],['Profissão','profissional.profissao'],['Empresa atual','profissional.empresa'],['LinkedIn','profissional.linkedin'],['Pretensão salarial','profissional.pretensao']]},
+loja:{t:'🛒 Loja online (entrega)',fields:[['Nome do recebedor','pessoal.nome'],['CPF','documentos.cpf'],['CEP','endereco.cep'],['Rua','endereco.rua'],['Número','endereco.numero'],['Complemento','endereco.complemento'],['Bairro','endereco.bairro'],['Cidade','endereco.cidade'],['UF','endereco.uf'],['Telefone','pessoal.telefone']]},
+social:{t:'📱 Rede social',fields:[['Nome','pessoal.nome'],['Nome de usuário','redes.instagram'],['E-mail','pessoal.email'],['Telefone','pessoal.telefone'],['Data de nascimento','pessoal.nascimento'],['Site','redes.site'],['Cidade','endereco.cidade']]}};
+let curDemo='freelas';
+function renderDemos(){const dt=$('#demoTabs');dt.innerHTML='';
+ Object.keys(DEMOS).forEach(k=>{const b=document.createElement('button');b.textContent=DEMOS[k].t;if(k==curDemo)b.className='on';
+ b.onclick=()=>{curDemo=k;renderDemos()};dt.appendChild(b)});
+ const d=DEMOS[curDemo];
+ $('#demoBox').innerHTML=`<form class="demoform" onsubmit="return false"><div class="grid">`+
+ d.fields.map(([label,path],i)=>`<div><label>${label}</label><input id="df${i}" placeholder="vazio…"></div>`).join('')+
+ `</div><button class="green" onclick="fillDemo()">⚡ Preencher tudo com 1 clique</button>
+ <button class="ghost" onclick="renderDemos()">Limpar</button> <span class="mut" id="fillMsg"></span></form>`;applyLang()}
+window.fillDemo=async()=>{const d=DEMOS[curDemo];let n=0;
+ for(let i=0;i<d.fields.length;i++){const [s,f]=d.fields[i][1].split('.');const inp=$('#df'+i);
+  await new Promise(r=>setTimeout(r,140));inp.value=vault[s][f];inp.classList.add('filled');n++}
+ const secs=n*9;savedSec+=secs;
+ $('#saved').textContent=savedSec>=60?Math.floor(savedSec/60)+' min '+(savedSec%60)+' s':savedSec+' segundos';
+ $('#savedSub').textContent='Você preencheu '+n+' campos em ~1 segundo, em vez de digitar tudo na mão.';
+ $('#fillMsg').textContent='✅ '+n+' campos preenchidos — você economizou ~'+secs+'s neste cadastro.';
+ toast('Cadastro preenchido ⚡')};
+function genPw(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*';const a=new Uint32Array(16);crypto.getRandomValues(a);
+ return [...a].map(x=>c[x%c.length]).join('')}
+function docAlerts(){const out=[];const now=new Date();
+ [['CNH',vault.documentos.cnhValidade],['Passaporte',vault.documentos.passaporteValidade]].forEach(([n,d])=>{
+  if(!d)return;const days=Math.round((new Date(d)-now)/864e5);
+  out.push(n+': '+(days<0?'⚠️ VENCIDO há '+(-days)+' dias!':days<90?'⏰ vence em '+days+' dias ('+d+')':'✅ válido até '+d))});
+ return out.join('<br>')||'Sem datas cadastradas.'}
+function renderIdeas(){const v=vault;
+ const ideas=[
+ ['1️⃣ Gerador de senha forte','Senha aleatória de 16 caracteres, gerada no aparelho, para cada cadastro novo.',`<button onclick="document.getElementById('gp').value=genPw()">Gerar</button><input id="gp" readonly placeholder="sua senha forte aparece aqui"><button class="ghost" onclick="navigator.clipboard.writeText(document.getElementById('gp').value);toast('Senha copiada 🔑')">Copiar</button>`],
+ ['2️⃣ Cópia rápida por campo','Um toque no 📋 ao lado de qualquer dado do cofre e ele está copiado para colar onde quiser.','<span class="pill">já funciona nas abas acima ☝️</span>'],
+ ['3️⃣ Cartão de visita com QR Code','Mostre o QR e a pessoa salva seu contato na hora, sem digitar nada.',`<div id="qr" style="background:#fff;padding:10px;width:fit-content;border-radius:12px"></div>`],
+ ['4️⃣ Exportar / importar o cofre','Backup cifrado do cofre inteiro num arquivo — trocou de celular, importa e continua.',`<button onclick="exportVault()">⬇️ Exportar backup cifrado</button> <label class="pill" style="cursor:pointer">⬆️ Importar<input type="file" class="hidden" onchange="importVault(this)"></label>`],
+ ['5️⃣ Lembrete de documentos vencendo','CNH, passaporte e afins avisados antes de vencer — nunca mais surpresa na fila.',`<p>${docAlerts()}</p>`],
+ ['6️⃣ Carta de apresentação em 1 clique','Texto pronto e educado, montado com seus dados do cofre, para vagas e freelas.',`<button onclick="showText('carta')">Gerar carta</button><pre id="carta" class="hidden"></pre>`],
+ ['7️⃣ Assinatura de e-mail pronta','Assinatura profissional com nome, profissão e contatos, para colar no seu e-mail.',`<button onclick="showText('assinatura')">Gerar assinatura</button><pre id="assinatura" class="hidden"></pre>`],
+ ['8️⃣ Endereço pelo CEP','Digite o CEP uma vez e rua, bairro, cidade e UF se preenchem sozinhos (ViaCEP).','<span class="pill">botão na aba Endereço ☝️</span>'],
+ ['9️⃣ Currículo em 1 clique','Currículo limpo e imprimível, montado do cofre — salve em PDF e envie.',`<button onclick="showResume()">Montar currículo</button><div id="resume"></div>`],
+ ['🔟 Trava automática + modo emergência','O cofre tranca sozinho após 5 min parado; contatos e dados de saúde ficam numa aba própria.',`<p class="mut">🆘 ${v.emergencia.contato1}<br>🆘 ${v.emergencia.contato2}<br>🩸 Tipo sanguíneo: ${v.emergencia.tipoSanguineo}</p>`]];
+ $('#ideas').innerHTML=ideas.map(([t,d,body])=>`<div class="card" style="margin:0"><h3>${t}</h3><p class="mut">${d}</p>${body}</div>`).join('');
+ try{new QRCode($('#qr'),{text:`BEGIN:VCARD\nVERSION:3.0\nFN:${v.pessoal.nome}\nTEL:${v.pessoal.whatsapp}\nEMAIL:${v.pessoal.email}\nTITLE:${v.profissional.profissao}\nURL:${v.redes.site}\nEND:VCARD`,width:150,height:150})}catch(e){$('#qr').textContent=v.pessoal.nome+' · '+v.pessoal.whatsapp}
+ applyLang()}
+window.genPw=genPw;
+window.exportVault=()=>{const blob=new Blob([localStorage.getItem('cr_vault')],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cadastro-relampago-cofre-cifrado.json';a.click();toast('Backup cifrado baixado ⬇️')};
+window.importVault=inp=>{const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);
+ localStorage.setItem('cr_vault',t);localStorage.setItem('cr_salt',o.salt);lock();toast('Cofre importado — desbloqueie com a senha dele 🔐')}
+ catch(e){toast('Arquivo inválido')}})};
+window.showText=kind=>{const v=vault;const el=document.getElementById(kind);el.classList.remove('hidden');
+ el.textContent=kind=='carta'
+ ?`Olá! Meu nome é ${v.pessoal.nome}, sou ${v.profissional.profissao} em ${v.endereco.cidade}/${v.endereco.uf}.\n${v.profissional.resumo}\nMinhas principais habilidades: ${v.profissional.habilidades}.\nPortfólio: ${v.profissional.portfolio}\nFico à disposição para uma conversa. Obrigado(a) pela atenção!\n${v.pessoal.nome} · ${v.pessoal.whatsapp} · ${v.pessoal.email}`
+ :`${v.pessoal.nome}\n${v.profissional.profissao} · ${v.profissional.empresa}\n📱 ${v.pessoal.whatsapp} · ✉️ ${v.pessoal.email}\n🌐 ${v.redes.site} · ${v.redes.instagram}`};
+window.showResume=()=>{const v=vault;$('#resume').innerHTML=`<div class="card" style="background:#fff;color:#111">
+ <h2 style="margin:0">${v.pessoal.nome}</h2><p>${v.profissional.profissao} — ${v.endereco.cidade}/${v.endereco.uf}<br>
+ ${v.pessoal.email} · ${v.pessoal.whatsapp} · ${v.profissional.linkedin}</p>
+ <h3>Resumo</h3><p>${v.profissional.resumo}</p><h3>Habilidades</h3><p>${v.profissional.habilidades}</p>
+ <h3>Experiência</h3><p>${v.profissional.empresa}</p><h3>Portfólio</h3><p>${v.profissional.portfolio}</p></div>
+ <button class="ghost noprint" onclick="window.print()">🖨️ Imprimir / salvar PDF</button>`};
+// ---- i18n: EN default (like the game), PT/EN toggle ----
+let lang=localStorage.getItem('cr_lang')||'en';
+const EN={'Trancar':'Lock','🔒 cofre local cifrado':'🔒 local encrypted vault',
+'Cadastre uma vez.':'Register once.','Preencha em todo lugar com 1 clique.':'Fill it everywhere with 1 click.',
+'Desbloquear o cofre':'Unlock the vault','⚡ Entrar':'⚡ Enter','Sua senha do cofre':'Your vault password',
+'Tempo economizado nesta sessão':'Time saved this session','0 segundos':'0 seconds',
+'Preencha um cadastro de demonstração abaixo e veja a mágica.':'Fill a demo signup below and see the magic.',
+'🚀 Preenchimento com 1 clique — cadastros de demonstração':'🚀 One-click filling — demo signups',
+'💡 As 10 ideias extras que matam dores do dia a dia':'💡 10 extra ideas that kill everyday pains',
+'👤 Pessoal':'👤 Personal','🏠 Endereço':'🏠 Address','💼 Profissional / Currículo':'💼 Professional / Résumé',
+'🪪 Documentos':'🪪 Documents','📱 Redes sociais':'📱 Social networks','🆘 Emergência':'🆘 Emergency',
+'Nome completo':'Full name','Data de nascimento':'Date of birth','E-mail':'Email','Telefone':'Phone',
+'CEP':'ZIP code','Rua/Avenida':'Street','Número':'Number','Complemento':'Complement','Bairro':'District','Cidade':'City',
+'Profissão':'Profession','Empresa atual':'Current company','Resumo profissional':'Professional summary',
+'Habilidades':'Skills','Pretensão salarial':'Salary expectation','Portfólio':'Portfolio','Validade da CNH':'Driver license expiry',
+'Passaporte':'Passport','Validade do passaporte':'Passport expiry','Site':'Website',
+'Contato de emergência 1':'Emergency contact 1','Contato de emergência 2':'Emergency contact 2',
+'Tipo sanguíneo':'Blood type','Alergias':'Allergies','Plano de saúde':'Health plan',
+'💼 Plataforma de freelas (estilo Workana)':'💼 Freelance platform (Workana-style)','🧑‍💼 Vaga de emprego':'🧑‍💼 Job application',
+'🛒 Loja online (entrega)':'🛒 Online store (delivery)','📱 Rede social':'📱 Social network',
+'Nome de usuário':'Username','Nome do recebedor':'Recipient name','Rua':'Street','Nome':'Name',
+'Pretensão (R$)':'Rate (R$)','vazio…':'empty…','⚡ Preencher tudo com 1 clique':'⚡ Fill everything with 1 click','Limpar':'Clear',
+'1️⃣ Gerador de senha forte':'1️⃣ Strong password generator','2️⃣ Cópia rápida por campo':'2️⃣ One-tap copy per field',
+'3️⃣ Cartão de visita com QR Code':'3️⃣ QR business card','4️⃣ Exportar / importar o cofre':'4️⃣ Export / import the vault',
+'5️⃣ Lembrete de documentos vencendo':'5️⃣ Expiring-document reminders','6️⃣ Carta de apresentação em 1 clique':'6️⃣ One-click cover letter',
+'7️⃣ Assinatura de e-mail pronta':'7️⃣ Ready email signature','8️⃣ Endereço pelo CEP':'8️⃣ Address by ZIP code',
+'9️⃣ Currículo em 1 clique':'9️⃣ One-click résumé','🔟 Trava automática + modo emergência':'🔟 Auto-lock + emergency mode',
+'Gerar':'Generate','Copiar':'Copy','sua senha forte aparece aqui':'your strong password appears here',
+'⬇️ Exportar backup cifrado':'⬇️ Export encrypted backup','⬆️ Importar':'⬆️ Import',
+'Gerar carta':'Generate letter','Gerar assinatura':'Generate signature','Montar currículo':'Build résumé',
+'📍 Buscar endereço pelo CEP':'📍 Look up address by ZIP','✏️ Editar documentos':'✏️ Edit documents',
+'já funciona nas abas acima ☝️':'already works in the tabs above ☝️','botão na aba Endereço ☝️':'button in the Address tab ☝️'};
+const orig=new WeakMap();
+function applyLang(){document.documentElement.lang=lang=='en'?'en':'pt-BR';
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];
+ while(walk.nextNode())nodes.push(walk.currentNode);
+ nodes.forEach(n=>{if(!orig.has(n))orig.set(n,n.nodeValue);const pt=orig.get(n);const t=pt.trim();
+  n.nodeValue=lang=='en'&&EN[t]?pt.replace(t,EN[t]):pt});
+ $$('input[placeholder]').forEach(i=>{if(!i.dataset.pt)i.dataset.pt=i.placeholder;
+  i.placeholder=lang=='en'&&EN[i.dataset.pt]?EN[i.dataset.pt]:i.dataset.pt});
+ const tb=$('#langBtn');if(tb)tb.textContent=lang=='en'?'🇧🇷 Português':'🇺🇸 English'}
+const lb=document.createElement('button');lb.id='langBtn';lb.className='ghost';
+lb.onclick=()=>{lang=lang=='en'?'pt':'en';localStorage.setItem('cr_lang',lang);applyLang()};
+document.querySelector('header div:last-child').prepend(lb);applyLang();
+</script></body></html>
