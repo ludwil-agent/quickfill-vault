@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>CadastroRelâmpago ⚡</title>
+<style>
+body{width:320px;margin:0;padding:16px;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#07131f;color:#eaf6ff}
+h1{font-size:19px;margin:0 0 4px}h1 span{color:#ffd23f}
+p{color:#9db8cc;font-size:13px;line-height:1.45}
+input{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #1e4258;background:#081a29;color:#eaf6ff;font-size:15px;margin:6px 0}
+button{width:100%;background:#ffd23f;color:#1a1400;border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer;font-size:15px;margin:6px 0}
+button.green{background:#2ee6a8;color:#04241a}
+button.ghost{background:transparent;color:#eaf6ff;border:1px solid #1e4258;font-weight:600}
+.hidden{display:none}#msg{font-size:13px;min-height:18px}
+a{color:#2ee6a8}.lock{font-size:34px;text-align:center}
+</style></head><body>
+<h1>⚡ Cadastro<span>Relâmpago</span></h1>
+<p>Qualquer plataforma, com 1 clique. Só o dono acessa: o cofre é cifrado e fica <b>só neste aparelho</b>.</p>
+
+<div id="locked">
+<div class="lock">🔐</div>
+<input type="password" id="pw" placeholder="Sua senha do cofre" autocomplete="current-password" autofocus>
+<button id="btnUnlock">⚡ Desbloquear</button>
+<button class="ghost" id="btnDemo">Testar com a senha demo</button>
+<p>Primeira vez aqui? A senha que você criar vira a chave do cofre, já com dados <b>fictícios</b> de demonstração. Depois importe seu backup do aplicativo web para usar seus dados de verdade.</p>
+<label style="font-size:13px;color:#9db8cc">⬆️ Importar backup cifrado do app web
+<input type="file" id="importFile" accept=".json,application/json"></label>
+</div>
+
+<div id="open" class="hidden">
+<p id="who"></p>
+<button class="green" id="btnFill">🚀 Preencher esta página com 1 clique</button>
+<p>Abra o cadastro de qualquer site (Workana, Catho, loja, rede social…) e aperte o botão. Eu reconheço os campos e preencho a partir do seu cofre. Senhas de sites eu nunca preencho, por segurança.</p>
+<button class="ghost" id="btnLock">🔒 Trancar o cofre</button>
+</div>
+
+<p id="msg"></p>
+<p><a href="https://ludwil-agent.github.io/quickfill-vault/" target="_blank">Abrir o aplicativo web</a> · código aberto, portfólio</p>
+<script src="popup.js"></script>
+</body></html>
