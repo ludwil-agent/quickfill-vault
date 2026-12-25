@@ -34,6 +34,9 @@ Pedido de Wilson: para qualquer plataforma, com senha, só o dono acessa; projet
 ## Correção 24/12/2026 — botão de idioma 🌎
 Wilson percebeu testando o CifraViva: o botão de idioma estava invertido nos dois aplicativos (bandeira dos EUA com a tela em português). Corrigido aqui também: bandeira do país = linguagem daquele país — 🇺🇸 English com o aplicativo em inglês, 🇧🇷 Português com o aplicativo em português.
 
+## Ajuste 25/12/2026 — selo de privacidade 🛡️
+Ryan Allis perguntou se o cofre é criptografado localmente ou se os dados saem do navegador. Já era local (WebCrypto AES-GCM, chave derivada da senha com PBKDF2, sem servidor) — ajuste só de comunicação, sem mudar a segurança: selo de privacidade bem visível na tela do aplicativo (antes e depois de desbloquear, EN/PT) e aviso em destaque no README (EN/PT), explicando que os dados nunca saem do navegador.
+
 ## Próximos passos
 - Versão em português completa (pedido a caminho do Wilson)
 - Publicar a extensão na Chrome Web Store / Edge Add-ons

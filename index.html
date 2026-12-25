@@ -24,12 +24,25 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .demoform input.filled{border-color:var(--ac2);background:#0a2b22;transition:.4s}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ac2);color:#04241a;font-weight:800;padding:12px 20px;border-radius:99px;display:none;z-index:9}
 .hidden{display:none}pre{white-space:pre-wrap;background:#081a29;padding:14px;border-radius:12px;border:1px solid var(--line)}
+.privacy{max-width:820px;margin:6px auto 18px;text-align:center;background:linear-gradient(160deg,#0a2b22,#0e2233);border:2px solid var(--ac2);border-radius:18px;padding:18px 20px;box-shadow:0 12px 30px #0006}
+.privacy h2{margin:8px 0;font-size:clamp(20px,3.4vw,28px)}
+.privacy p{margin:8px auto;max-width:700px;line-height:1.5}
+.privacy-badge{display:inline-block;background:var(--ac2);color:#04241a;font-weight:900;border-radius:99px;padding:6px 14px;font-size:14px}
+.privacy .pill{border-color:var(--ac2);color:var(--tx);font-weight:700}
 @media print{header,.tabs,.noprint{display:none}}
 </style></head><body>
 <header><div class="logo">⚡ Cadastro<span>Relâmpago</span></div><div><span class="pill">🔒 cofre local cifrado</span> <button class="ghost hidden" id="btnLock">Trancar</button></div></header>
 <div class="wrap">
 <section class="hero"><h1>Cadastre uma vez.<br>Preencha em todo lugar com 1 clique.</h1>
 <p>Seus dados ficam num cofre cifrado <b>só no seu aparelho</b> — nada vai para servidor nenhum. Quando um site pedir cadastro, o CadastroRelâmpago entende os campos e preenche tudo por você, em segundos.</p></section>
+
+<section class="privacy" id="privacySeal" role="note" aria-label="Privacidade: seus dados nunca saem do navegador">
+<div class="privacy-badge">🛡️ 100% local · sem servidor</div>
+<h2>Privacidade: seus dados nunca saem do navegador</h2>
+<p>O cofre é <b>criptografado localmente</b>, no seu próprio aparelho. Não há servidor, conta nem rastreamento: <b>o cofre nunca envia seus dados para lugar nenhum</b>.</p>
+<div><span class="pill">🔒 WebCrypto AES-GCM</span><span class="pill">🔑 Chave derivada da sua senha (PBKDF2)</span><span class="pill">🚫 Sem servidor</span><span class="pill">👤 Sem conta</span></div>
+<p class="mut">Como funciona: sua senha deriva a chave de cifragem (PBKDF2) e o cofre fica guardado cifrado (AES-GCM) só no armazenamento local deste navegador. Sem a sua senha, ninguém lê o conteúdo — nem nós, porque os dados nunca chegam até nós.</p>
+</section>
 
 <div class="card" id="lock">
 <div style="font-size:52px">🔐</div><h2 id="lockTitle">Desbloquear o cofre</h2>
@@ -203,6 +216,15 @@ window.anyPlatform=()=>{let u=($('#siteUrl').value||'').trim();
 // ---- i18n: EN default (like the game), PT/EN toggle ----
 let lang=localStorage.getItem('cr_lang')||'en';
 const EN={'Trancar':'Lock','🔒 cofre local cifrado':'🔒 local encrypted vault',
+'🛡️ 100% local · sem servidor':'🛡️ 100% local · no server',
+'Privacidade: seus dados nunca saem do navegador':'Privacy: your data never leaves your browser',
+'O cofre é':'The vault is','criptografado localmente':'encrypted locally',
+', no seu próprio aparelho. Não há servidor, conta nem rastreamento:':', on your own device. There is no server, account or tracking:',
+'o cofre nunca envia seus dados para lugar nenhum':'the vault never sends your data anywhere',
+'.':'.',
+'🔑 Chave derivada da sua senha (PBKDF2)':'🔑 Key derived from your password (PBKDF2)',
+'🚫 Sem servidor':'🚫 No server','👤 Sem conta':'👤 No account',
+'Como funciona: sua senha deriva a chave de cifragem (PBKDF2) e o cofre fica guardado cifrado (AES-GCM) só no armazenamento local deste navegador. Sem a sua senha, ninguém lê o conteúdo — nem nós, porque os dados nunca chegam até nós.':'How it works: your password derives the encryption key (PBKDF2) and the vault is stored encrypted (AES-GCM) only in this browser\'s local storage. Without your password, nobody can read it — not even us, because your data never reaches us.',
 'Cadastre uma vez.':'Register once.','Preencha em todo lugar com 1 clique.':'Fill it everywhere with 1 click.',
 'Desbloquear o cofre':'Unlock the vault','⚡ Entrar':'⚡ Enter','Sua senha do cofre':'Your vault password',
 'Tempo economizado nesta sessão':'Time saved this session','0 segundos':'0 seconds',
@@ -240,7 +262,8 @@ function applyLang(){document.documentElement.lang=lang=='en'?'en':'pt-BR';
   n.nodeValue=lang=='en'&&EN[t]?pt.replace(t,EN[t]):pt});
  $$('input[placeholder]').forEach(i=>{if(!i.dataset.pt)i.dataset.pt=i.placeholder;
   i.placeholder=lang=='en'&&EN[i.dataset.pt]?EN[i.dataset.pt]:i.dataset.pt});
- const tb=$('#langBtn');if(tb)tb.textContent=lang=='en'?'🇺🇸 English':'🇧🇷 Português'}
+ const tb=$('#langBtn');if(tb)tb.textContent=lang=='en'?'🇺🇸 English':'🇧🇷 Português';
+ const ps=$('#privacySeal');if(ps)ps.setAttribute('aria-label',lang=='en'?'Privacy: your data never leaves your browser':'Privacidade: seus dados nunca saem do navegador')}
 const lb=document.createElement('button');lb.id='langBtn';lb.className='ghost';
 lb.onclick=()=>{lang=lang=='en'?'pt':'en';localStorage.setItem('cr_lang',lang);applyLang()};
 document.querySelector('header div:last-child').prepend(lb);applyLang();

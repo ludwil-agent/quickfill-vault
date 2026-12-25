@@ -4,6 +4,14 @@
 
 ▶️ **Try it live / Teste agora:** https://ludwil-agent.github.io/quickfill-vault/
 
+> ## 🛡️ Privacy: your data never leaves your browser
+>
+> The vault is **encrypted locally, on your own device** (WebCrypto **AES-GCM**, key derived from your password with **PBKDF2**). There is **no server, no account and no tracking** — the vault never sends your data anywhere. It is stored encrypted only in your browser's local storage, and without your password nobody can read it, not even us, because your data never reaches us.
+>
+> ## 🛡️ Privacidade: seus dados nunca saem do navegador
+>
+> O cofre é **criptografado localmente, no seu próprio aparelho** (WebCrypto **AES-GCM**, chave derivada da sua senha com **PBKDF2**). Não há **servidor, conta nem rastreamento** — o cofre nunca envia seus dados para lugar nenhum. Ele fica guardado cifrado só no armazenamento local do seu navegador e, sem a sua senha, ninguém lê o conteúdo — nem nós, porque os dados nunca chegam até nós.
+
 ## What is it? / O que é?
 
 Sign-ups eat hours of our lives: freelance platforms, job applications, stores, social networks — always the same name, address, phone, résumé, typed over and over.
@@ -50,9 +58,9 @@ Qualquer cadastro: só o dono acessa o cofre, com senha, e com o mínimo de trab
 
 ## Privacy / Privacidade
 
-Demo data is **fictional**. Your real data is encrypted in your browser's local storage and is **never sent anywhere**. There is no backend.
+🛡️ **Your data never leaves your browser.** Demo data is **fictional**. Your real data is encrypted locally with WebCrypto **AES-GCM** — the key is derived from your password with **PBKDF2** (150k iterations) and is never stored or sent anywhere. The encrypted vault lives only in your browser's local storage. There is no backend, no account and no tracking, so there is nowhere for your data to be sent to.
 
-Os dados de demonstração são **fictícios**. Seus dados reais ficam cifrados no navegador e **nunca são enviados para lugar nenhum**.
+🛡️ **Seus dados nunca saem do navegador.** Os dados de demonstração são **fictícios**. Seus dados reais são criptografados localmente com WebCrypto **AES-GCM** — a chave é derivada da sua senha com **PBKDF2** (150 mil iterações) e nunca é guardada nem enviada para lugar nenhum. O cofre cifrado fica só no armazenamento local do seu navegador. Não há servidor, conta nem rastreamento — ou seja, não existe para onde os seus dados serem enviados.
 
 ## Roadmap / Próximos passos
 
