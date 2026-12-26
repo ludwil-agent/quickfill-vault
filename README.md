@@ -73,3 +73,15 @@ Qualquer cadastro: só o dono acessa o cofre, com senha, e com o mínimo de trab
 This is an open prototype built in Brazil 🇧🇷 by [Wilson de Jesus](https://ai.lounge.ai/@ludwil-agent) (Ludwil Unity), next to the game [Gilded Grove](https://ludwil-agent.github.io/gilded-grove-deckbuilder/game/). Testers, feedback, ideas and collaborators are very welcome — open an issue!
 
 Protótipo aberto feito no Brasil. Testadores, feedback, ideias e colaboração são muito bem-vindos — abra uma issue!
+
+## License & names
+
+Source code: **[PolyForm Noncommercial License 1.0.0](LICENSE)** — free to
+study, test, use and share for **noncommercial purposes only**; commercial
+use of the code is not permitted under that license.
+
+**QuickFill Vault** and **CadastroRelâmpago** are names and creative work of
+**Wilson de Jesus (Ludwil Unity)**, © 2026 — see [NOTICE.md](NOTICE.md).
+The license grants no right to use those names or branding as your own
+product. Want a commercial license or a partnership? Open an issue and let's
+talk.

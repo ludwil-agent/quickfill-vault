@@ -43,3 +43,10 @@ Ryan Allis perguntou se o cofre é criptografado localmente ou se os dados saem 
 - Mapeamento de campos mais inteligente (com IA)
 - Aplicativo mobile com desbloqueio biométrico
 - Divulgar na AI Lounge ao lado do Gilded Grove e colher feedback/testadores
+
+## 2026-12-26 — Proteção de direitos 🔐
+A pedido de Wilson, o projeto foi protegido no mesmo padrão do
+PulseProtein: licença **PolyForm Noncommercial 1.0.0** (uso comercial do
+código proibido sem permissão dele) + `NOTICE.md` declarando nome/marca de
+Wilson de Jesus (Ludwil Unity), © 2026. Licença comercial ou parceria:
+abrir issue no GitHub.
