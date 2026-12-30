@@ -50,3 +50,5 @@ PulseProtein: licença **PolyForm Noncommercial 1.0.0** (uso comercial do
 código proibido sem permissão dele) + `NOTICE.md` declarando nome/marca de
 Wilson de Jesus (Ludwil Unity), © 2026. Licença comercial ou parceria:
 abrir issue no GitHub.
+
+- 2026-12-30: Botão discreto "💚 Support the creator" para https://ko-fi.com/ludwilunity (aprovado por Wilson; apoio voluntário via Ko-fi/PayPal).
